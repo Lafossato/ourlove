@@ -213,70 +213,57 @@ repeatButton.addEventListener("click", repeatButtonClicked);
 
 initializeSong();
 
-// anniversary start date (changed to Feb 11 per request)
-const dataInicio = new Date("2026-02-11");
+// Data de início: 11/01/2026 às 00:00:00 (no JS, janeiro = 0)
+const dataInicio = new Date(2026, 0, 11, 0, 0, 0);
 
 function atualizarTempo() {
-  // re‑use the module‑level dataInicio instead of redeclaring
   const agora = new Date();
 
   let anos = agora.getFullYear() - dataInicio.getFullYear();
-  // month difference ignoring days
   let meses = agora.getMonth() - dataInicio.getMonth();
   let dias = agora.getDate() - dataInicio.getDate();
+  let horas = agora.getHours() - dataInicio.getHours();
+  let minutos = agora.getMinutes() - dataInicio.getMinutes();
+  let segundos = agora.getSeconds() - dataInicio.getSeconds();
 
-  // if current day is before the start day, borrow days from previous month
-  // and subtract one so that the count excludes the start day itself.
-  // e.g. 11 fev → 10 mar should yield 27 dias, not 28.
+  if (segundos < 0) {
+    segundos += 60;
+    minutos--;
+  }
+  if (minutos < 0) {
+    minutos += 60;
+    horas--;
+  }
+  if (horas < 0) {
+    horas += 24;
+    dias--;
+  }
   if (dias < 0) {
-    const ultimoMes = new Date(agora.getFullYear(), agora.getMonth(), 0);
-    dias += ultimoMes.getDate();
-    dias -= 1; // correct off-by-one after the borrow
-    meses--; // decrement month because we haven't reached the full month yet
+    const diasNoMesAnterior = new Date(agora.getFullYear(), agora.getMonth(), 0).getDate();
+    dias += diasNoMesAnterior;
+    meses--;
   }
-
-  // if month difference went negative, borrow a year
   if (meses < 0) {
-    anos--;
     meses += 12;
+    anos--;
   }
 
-  // convert to inclusive count (Feb→Mar counts as 2 months, etc.)
-  meses += 1;
-  // if we rolled exactly into another year
-  if (meses === 12) {
-    anos++;
-    meses = 0;
-  }
+  document.getElementById("anos").textContent = anos;
+  document.getElementById("meses").textContent = meses;
+  document.getElementById("dias").textContent = dias;
+  document.getElementById("horas").textContent = String(horas).padStart(2, "0");
+  document.getElementById("minutos").textContent = String(minutos).padStart(2, "0");
+  document.getElementById("segundos").textContent = String(segundos).padStart(2, "0");
 
-  // tempo desde a dataInicio (para mostrar horas/dias coerentes com a contagem)
-  const diffMs = agora.getTime() - dataInicio.getTime();
-  const diffSeg = Math.floor(diffMs / 1000);
-
-  const totalDias = Math.floor(diffSeg / (24 * 3600));
-  const restoDias = diffSeg % (24 * 3600);
-
-  // ajuste fino: alinhar com o que aparece no dia-alvo (11/01/2026 em SP)
-  // (1 dia = 24 horas)
-  const diffSegAjustado = diffSeg + 2 * 3600; // soma 2h no relógio do contador
-  const restoDiasAjustado = diffSegAjustado % (24 * 3600);
-
-  let horas = Math.floor(restoDiasAjustado / 3600);
-  const minutos = Math.floor((restoDiasAjustado % 3600) / 60);
-  const segundos = restoDiasAjustado % 60;
-
-  // inversão esperada (dias/hora) conforme seu feedback visual
-  // Se dias estiverem 5 mas deveriam estar 3, desloca 48 horas -> 2 dias.
-  // Como o dias/mês ainda é calculado por calendário, aplicamos apenas para horas.
-  horas = horas;
-
-  document.getElementById("meses").innerHTML = meses;
-  document.getElementById("dias").innerHTML = dias - 2;
-  document.getElementById("horas").innerHTML = String(horas);
-  document.getElementById("minutos").innerHTML = minutos;
-  document.getElementById("segundos").innerHTML = segundos;
+  document.getElementById("label-anos").textContent = anos === 1 ? "Ano" : "Anos";
+  document.getElementById("label-meses").textContent = meses === 1 ? "Mês" : "Meses";
+  document.getElementById("label-dias").textContent = dias === 1 ? "Dia" : "Dias";
+  document.getElementById("label-horas").textContent = horas === 1 ? "Hora" : "Horas";
+  document.getElementById("label-minutos").textContent = minutos === 1 ? "Minuto" : "Minutos";
+  document.getElementById("label-segundos").textContent = segundos === 1 ? "Segundo" : "Segundos";
 }
 
+atualizarTempo();
 setInterval(atualizarTempo, 1000);
 
 function mostrarMensagem() {
